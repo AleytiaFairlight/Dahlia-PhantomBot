@@ -245,7 +245,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("update").getString("value");
         String uniqueID = jso.has("dbupdate") ? jso.getString("dbupdate") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -271,7 +271,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("incr").getString("value");
         String uniqueID = jso.has("dbincr") ? jso.getString("dbincr") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -297,7 +297,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("decr").getString("value");
         String uniqueID = jso.has("dbdecr") ? jso.getString("dbdecr") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -322,7 +322,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String key = jso.getJSONObject("delkey").getString("key");
         String uniqueID = jso.has("dbdelkey") ? jso.getString("dbdelkey") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
