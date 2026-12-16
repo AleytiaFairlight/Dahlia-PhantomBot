@@ -58,6 +58,11 @@ public class HttpSetupHandler implements HttpRequestHandler {
                 CaselessProperties.instance().getProperty("panelpassword", "panel"), "/panel/login/");
         this.token = PhantomBot.generateRandomString(TOKENLEN);
         this.authHandlerToken = new HttpBasicAuthenticationHandler("PhantomBot Web OAuth", "Token", this.token, "/panel/login/?message=A+login+for+the+Setup+page+is+available+in+the+console");
+
+        com.gmt2001.Console.out.println();
+        com.gmt2001.Console.out.println("User for Setup Login: Token");
+        com.gmt2001.Console.out.println("Password for Setup Login: " + this.token);
+        com.gmt2001.Console.out.println();
     }
 
     @Override
@@ -84,17 +89,13 @@ public class HttpSetupHandler implements HttpRequestHandler {
     public void handleRequest(ChannelHandlerContext ctx, FullHttpRequest req) {
         if ((!CaselessProperties.instance().getPropertyAsBoolean("allowpanelusertosetup", true) || !this.authHandler.isAuthorized(ctx, req))
                 && !this.authHandlerToken.checkAuthorization(ctx, req)) {
-            String extra = "";
-            if (this.authHandler.isAuthorized(ctx, req)) {
-                extra = "The+panel+login+is+disabled+for+the+Setup+page%0A";
-            }
-            this.token = PhantomBot.generateRandomString(TOKENLEN);
-            this.authHandlerToken = new HttpBasicAuthenticationHandler("PhantomBot Web OAuth", "Token", this.token, "/panel/login/?message=" + extra + "A+login+for+the+Setup+page+is+available+in+the+console");
-
-            com.gmt2001.Console.out.println();
-            com.gmt2001.Console.out.println("User for Setup Login: Token");
-            com.gmt2001.Console.out.println("Password for Setup Login: " + this.token);
-            com.gmt2001.Console.out.println();
+            // Do not rotate the token here. This branch runs for every
+            // unauthenticated hit, so rotating (and printing) on failure
+            // let any remote caller invalidate the operator's copied
+            // token before it could be used, and flood the console in
+            // the process. The token is generated once at startup
+            // (printed there) and stays valid until the bot restarts;
+            // at 20 SecureRandom characters it is not guessable.
             return;
         }
 
