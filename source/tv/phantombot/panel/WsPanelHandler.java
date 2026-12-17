@@ -191,6 +191,14 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
+        if (user != null) {
+            // A PanelUser runs commands as themselves, never as the bot:
+            // ignore the client-supplied username so a delegated panel
+            // account cannot execute commands with the bot/caster
+            // identity (which resolves to the Caster permission group).
+            username = user.getUsername();
+        }
+
         if (!jso.has("command_sync")) {
             PhantomBot.instance().handleCommand(username, command);
         } else {
@@ -237,7 +245,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("update").getString("value");
         String uniqueID = jso.has("dbupdate") ? jso.getString("dbupdate") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -263,7 +271,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("incr").getString("value");
         String uniqueID = jso.has("dbincr") ? jso.getString("dbincr") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -289,7 +297,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String value = jso.getJSONObject("decr").getString("value");
         String uniqueID = jso.has("dbdecr") ? jso.getString("dbdecr") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -314,7 +322,7 @@ public class WsPanelHandler implements WsFrameHandler {
         String key = jso.getJSONObject("delkey").getString("key");
         String uniqueID = jso.has("dbdelkey") ? jso.getString("dbdelkey") : "";
 
-        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_UPDATE_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -363,7 +371,12 @@ public class WsPanelHandler implements WsFrameHandler {
         }
 
         PanelUser user = ctx.channel().attr(WsSharedRWTokenAuthenticationHandler.ATTR_AUTH_USER).get();
-        if (user != null && !uniqueID.equalsIgnoreCase("restart-bot-check") && !PanelUserHandler.checkPanelUserScriptAccess(user, script, args, (jso.has("section") ? jso.getString("section") : ""))) {
+        // The restart-bot-check exemption exists so the panel can probe
+        // RestartRunner's read-only can-restart branch. It must name that
+        // script as well as the event id: keyed on the id alone, any
+        // PanelUser could invoke any script's panel handler by claiming
+        // the exempt id. RestartRunner itself re-checks both values.
+        if (user != null && !(uniqueID.equalsIgnoreCase("restart-bot-check") && script.equalsIgnoreCase("RestartRunner")) && !PanelUserHandler.checkPanelUserScriptAccess(user, script, args, (jso.has("section") ? jso.getString("section") : ""))) {
             this.panelNotification(ctx, "permission", PanelUserHandler.PanelMessage.InsufficientPermissions.getMessage(), "Permissions error");
             return;
         }
@@ -841,7 +854,7 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
-        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -872,7 +885,7 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
-        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -927,7 +940,7 @@ public class WsPanelHandler implements WsFrameHandler {
                     continue;
                 }
 
-                if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+                if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
                     continue;
                 }
 
@@ -964,7 +977,7 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
-        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -1004,7 +1017,7 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
-        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
@@ -1049,7 +1062,7 @@ public class WsPanelHandler implements WsFrameHandler {
             return;
         }
 
-        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equals(table))) {
+        if (Arrays.stream(BLOCKED_DB_QUERY_TABLES).anyMatch(t -> t.equalsIgnoreCase(table))) {
             return;
         }
 
